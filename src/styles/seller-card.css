@@ -1,4 +1,5 @@
 .sellerCard {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -25,12 +26,23 @@
 .sellerCard a { margin-top: auto; color: #00675f; font-weight: 600; }
 .sellerCard span { font-size: .9rem; color: #496476; }
 
+/* Reserve the corner only for hosts that enable bookmarks. */
+.sellerCard:has(> .sellerBookmark) .sellerCategory {
+    padding-right: 6.5rem;
+    min-height: max(36px, 2.25rem);
+}
 .sellerBookmark {
+    position: absolute;
+    top: .75rem;
+    right: .75rem;
+    box-sizing: border-box;
+    width: 6.5rem;
+    justify-content: center;
     display: inline-flex;
     align-items: center;
     gap: .375rem;
     min-height: 44px;
-    padding: .5rem .875rem;
+    padding: .5rem .375rem;
     border: 1px solid #b9d5d2;
     border-radius: .5rem;
     background: white;

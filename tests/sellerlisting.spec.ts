@@ -144,3 +144,25 @@ test("waits for host confirmation and ignores malformed bookmark snapshots", asy
     await snapshot([]);
     await expect(save).toHaveAttribute("aria-pressed", "false");
 });
+
+test("keeps the bookmark in the top right above long seller names", async ({page}) => {
+    await page.goto("/");
+    await expect(page.getByRole("status")).toBeVisible();
+    await publish(page, [{...plumbing, name: "Oak Plumbing and Heating Services", category: "Heating engineers"}]);
+    await page.evaluate(() => {
+        window.dispatchEvent(new CustomEvent("reactedge:bookmarks", {detail: {sellerIds: ["p"]}}));
+    });
+    const button = page.getByRole("button", {name: /Save Oak Plumbing/});
+    await expect(button).toHaveCSS("position", "absolute");
+    for (const width of [320, 1024]) {
+        await page.setViewportSize({width, height: 720});
+        const card = await page.locator(".sellerCard").boundingBox();
+        const name = await page.getByRole("heading", {level: 3}).boundingBox();
+        const save = await button.boundingBox();
+        if (!card || !save || !name) throw new Error("Missing seller card content");
+        expect(save.y - card.y).toBeCloseTo(13, 0);
+        expect(card.x + card.width - save.x - save.width).toBeCloseTo(13, 0);
+        expect(save.y + save.height).toBeLessThanOrEqual(name.y);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+});
