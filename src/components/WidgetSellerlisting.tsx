@@ -1,5 +1,6 @@
 import {useId} from "react";
 import type {WidgetConfig} from "../bootstrap/config/Config.ts";
+import {useBookmarks} from "../hooks/useBookmarks.ts";
 import {useSellerResults} from "../hooks/useSellerResults.ts";
 import {SellerCard} from "./WidgetSellerlisting/SellerCard.tsx";
 import {SpecialityFilter} from "./WidgetSellerlisting/SpecialityFilter.tsx";
@@ -12,6 +13,7 @@ function resultMessage(waiting: boolean, count: number) {
 
 export function WidgetSellerlisting({config}: {config: WidgetConfig}) {
     const titleId = useId();
+    const bookmarks = useBookmarks();
     const {waiting, visible, choices, selected, select} = useSellerResults();
 
     return (
@@ -25,7 +27,9 @@ export function WidgetSellerlisting({config}: {config: WidgetConfig}) {
             )}
             {visible.length > 0 && (
                 <ul className="sellerGrid">
-                    {visible.map(seller => <SellerCard key={seller.id} seller={seller} />)}
+                    {visible.map(seller => (
+                        <SellerCard key={seller.id} seller={seller} saved={bookmarks?.has(seller.id)} />
+                    ))}
                 </ul>
             )}
         </section>
