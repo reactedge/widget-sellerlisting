@@ -24,3 +24,23 @@
 }
 .sellerCard a { margin-top: auto; color: #00675f; font-weight: 600; }
 .sellerCard span { font-size: .9rem; color: #496476; }
+
+.sellerBookmark {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-height: 44px;
+    padding: .5rem .875rem;
+    border: 1px solid #b9d5d2;
+    border-radius: .5rem;
+    background: white;
+    color: #00675f;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.sellerBookmark svg { stroke: currentColor; stroke-width: 2; fill: none; }
+.sellerBookmark:hover { border-color: #00756a; background: #e3f5ef; }
+.sellerBookmark[aria-pressed="true"] { background: #00675f; color: white; }
+.sellerBookmark[aria-pressed="true"] svg { fill: currentColor; }
+.sellerBookmark:focus-visible { outline: 3px solid #17364a; outline-offset: 3px; }

@@ -91,3 +91,56 @@ test("trade buttons wrap on small screens without horizontal scrolling", async (
     await button.click();
     await expect(page.getByRole("status")).toHaveText("1 seller");
 });
+
+test("requests saved IDs on mount and sends the selected seller ID to the host", async ({page}) => {
+    await page.addInitScript(() => {
+        const ids = new Set(["p"]);
+        function publishBookmarks() {
+            window.dispatchEvent(new CustomEvent("reactedge:bookmarks", {
+                detail: {sellerIds: [...ids]},
+            }));
+        }
+        window.addEventListener("reactedge:request-bookmarks", publishBookmarks);
+        window.addEventListener("reactedge:bookmark-seller", event => {
+            const {sellerId} = (event as CustomEvent).detail;
+            if (!ids.delete(sellerId)) ids.add(sellerId);
+            publishBookmarks();
+        });
+    });
+    await page.goto("/");
+    await expect(page.getByRole("status")).toBeVisible();
+    await publish(page, [electric, plumbing]);
+    const save = page.getByRole("button", {name: "Save Oak Plumbing"});
+    await expect(save).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", {name: "Boilers", exact: true}).click();
+    await save.press("Space");
+    await expect(save).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByRole("status")).toHaveText("1 seller");
+    await save.click();
+    await expect(save).toHaveText("Saved");
+    await publish(page, [electric]);
+    await expect(page.getByRole("button", {name: "Save Bright Electric"})).toHaveAttribute("aria-pressed", "false");
+    await publish(page, [plumbing]);
+    await expect(save).toHaveAttribute("aria-pressed", "true");
+});
+
+test("waits for host confirmation and ignores malformed bookmark snapshots", async ({page}) => {
+    await page.goto("/");
+    await expect(page.getByRole("status")).toBeVisible();
+    await publish(page, [plumbing]);
+    const save = page.getByRole("button", {name: "Save Oak Plumbing"});
+    await expect(save).toHaveCount(0);
+    const snapshot = (sellerIds: unknown[]) => page.evaluate(ids => {
+        window.dispatchEvent(new CustomEvent("reactedge:bookmarks", {detail: {sellerIds: ids}}));
+    }, sellerIds);
+    await snapshot([]);
+    await save.click();
+    await expect(save).toHaveAttribute("aria-pressed", "false");
+    await snapshot(["p"]);
+    await expect(save).toHaveAttribute("aria-pressed", "true");
+    await snapshot([null]);
+    await snapshot([" "]);
+    await expect(save).toHaveAttribute("aria-pressed", "true");
+    await snapshot([]);
+    await expect(save).toHaveAttribute("aria-pressed", "false");
+});

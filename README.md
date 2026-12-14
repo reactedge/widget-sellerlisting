@@ -72,6 +72,37 @@ Following Intent Discovery’s event pattern, each listing subscribes on `window
 
 Each seller requires a unique string `id`, a `name` and a primary `category`. Optional `categories` adds more speciality names. Matching uses the exact trimmed label. Optional fields include `description`, an HTTP(S) `website` and a nonnegative `distance` in kilometres, as returned by Seller Finder. Missing or null distances are hidden. Invalid links are omitted. Malformed results and duplicate IDs leave the last valid listing intact.
 
+## Connect bookmarks
+
+The host owns storage and the Saved view. Each listing listens on `window` before requesting the current set on mount. Publish an initial snapshot as well if the host starts after the widget.
+
+| Window CustomEvent | Sender | detail |
+| --- | --- | --- |
+| `reactedge:request-bookmarks` | Widget | None |
+| `reactedge:bookmarks` | Host | `{ sellerIds: ["p1", "e2"] }` |
+| `reactedge:bookmark-seller` | Widget | `{ sellerId: "p1" }` |
+
+Send all saved IDs, including sellers outside the current results. An empty array enables Save on every card. Without a valid snapshot the controls stay hidden. The widget ignores invalid snapshots and waits for the host to confirm changes. Bookmark updates preserve the current speciality filter.
+
+Try this in-memory host with the examples above.
+
+```js
+const saved = new Set();
+function publishBookmarks() {
+  window.dispatchEvent(new CustomEvent("reactedge:bookmarks", {
+    detail: { sellerIds: [...saved] }
+  }));
+}
+function toggleBookmark({detail: {sellerId}}) {
+  if (!saved.delete(sellerId)) saved.add(sellerId);
+  publishBookmarks();
+}
+window.addEventListener("reactedge:request-bookmarks", publishBookmarks);
+window.addEventListener("reactedge:bookmark-seller", toggleBookmark);
+publishBookmarks();
+// On teardown, remove both listeners.
+```
+
 ## Verify
 
 Run `npm test --workspace widget-sellerlisting` with Playwright Chromium installed. The tests launch Vite on port 5187 and exercise the browser event binding without a search service.
