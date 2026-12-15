@@ -166,3 +166,30 @@ test("keeps the bookmark in the top right above long seller names", async ({page
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
 });
+
+test("vertical theme puts numbered filters beside cards and stacks them in narrow containers", async ({page}) => {
+    await page.route("**/default.json*", route => route.fulfill({
+        json: {data: {title: "Browse specialities", theme: "vertical"}},
+    }));
+    await page.goto("/");
+    await expect(page.getByRole("status")).toBeVisible();
+    await publish(page, [electric, plumbing]);
+    const group = page.getByRole("group");
+    const grid = page.locator(".sellerGrid");
+    const reset = group.getByRole("button", {name: "All specialities", exact: true});
+    await expect(reset).toHaveAttribute("aria-pressed", "true");
+    await expect(reset.locator("span").first()).toHaveText("01");
+    await expect(group.locator("svg")).toHaveCount(0);
+    const filters = await group.boundingBox();
+    const results = await grid.boundingBox();
+    expect(filters && results && filters.x + filters.width < results.x).toBe(true);
+    await group.getByRole("button", {name: "Lighting", exact: true}).press("Space");
+    await expect(grid.getByRole("heading")).toHaveText(electric.name);
+    await page.setViewportSize({width: 320, height: 640});
+    const mobile = await group.boundingBox();
+    const cards = await grid.boundingBox();
+    expect(mobile && cards && mobile.y + mobile.height <= cards.y).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await reset.click();
+    await expect(grid.getByRole("heading")).toHaveCount(2);
+});

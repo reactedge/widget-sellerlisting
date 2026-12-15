@@ -2,6 +2,12 @@
 
 A standard ReactEdge widget that displays the latest search results and filters them locally. It needs no map, service, API key or Seller Finder instance. Set the heading with `data.title` in `public/default.json`.
 
+## Themes
+
+Omit `data.theme` or set it to `"default"` for icon buttons above the cards.
+Set `data.theme` to `"vertical"` for numbered speciality buttons to the left of the cards.
+In containers narrower than 44rem the vertical list moves above the results.
+
 ## Try the widget
 
 Run `npm run dev --workspace widget-sellerlisting` from the platform root. Open the Vite URL and wait for “Search to see matching traders.” Paste this setup into the browser console.

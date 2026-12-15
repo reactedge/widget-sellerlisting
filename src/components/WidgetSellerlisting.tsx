@@ -17,13 +17,16 @@ export function WidgetSellerlisting({config}: {config: WidgetConfig}) {
     const {waiting, visible, choices, selected, select} = useSellerResults();
 
     return (
-        <section className="listing" aria-labelledby={titleId}>
+        <section className="listing" data-theme={config.data.theme} aria-labelledby={titleId}>
             <header className="listingHeader">
                 <h2 id={titleId}>{config.data.title}</h2>
                 <p role="status">{resultMessage(waiting, visible.length)}</p>
             </header>
             {choices.length > 0 && (
-                <SpecialityFilter titleId={titleId} choices={choices} selected={selected} select={select} />
+                <SpecialityFilter
+                    titleId={titleId} choices={choices} selected={selected} select={select}
+                    vertical={config.data.theme === "vertical"}
+                />
             )}
             {visible.length > 0 && (
                 <ul className="sellerGrid">
