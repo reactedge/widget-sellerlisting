@@ -26,6 +26,13 @@
     cursor: pointer;
 }
 
+.specialityFilter .categoryLabel small {
+    display: block;
+    margin-top: 4px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
 .specialityFilter svg {
     fill: none;
     stroke: currentColor;

@@ -1,6 +1,22 @@
 import {useEffect, useState} from "react";
 import {resultsSchema, type Seller} from "../domain/results.ts";
 
+/** Groups sellers by primary category and lists each distinct subcategory as descriptive text under its filter. */
+function filterChoices(sellers: Seller[]) {
+    const categories = new Map<string, Set<string>>();
+    for (const {category, specialities} of sellers) {
+        const details = categories.get(category) ?? new Set<string>();
+        for (const name of specialities) {
+            if (name !== category) details.add(name);
+        }
+        categories.set(category, details);
+    }
+    return [...categories].sort(([a], [b]) => a.localeCompare(b)).map(([name, details]) => ({
+        name,
+        description: [...details].sort((a, b) => a.localeCompare(b)).join(" · "),
+    }));
+}
+
 export function useSellerResults() {
     const [results, setResults] = useState<Seller[] | null>(null);
     const [selected, select] = useState("");
@@ -21,7 +37,7 @@ export function useSellerResults() {
     }, []);
 
     const sellers = results ?? [];
-    const choices = [...new Set(sellers.flatMap(row => row.specialities))].sort((a, b) => a.localeCompare(b));
-    const visible = selected ? sellers.filter(row => row.specialities.includes(selected)) : sellers;
+    const choices = filterChoices(sellers);
+    const visible = selected ? sellers.filter(row => row.category === selected) : sellers;
     return {waiting: results === null, visible, choices, selected, select};
 }

@@ -37,7 +37,7 @@ test("shows the main trade above the name and only additional specialities as ch
     await expect(cards.last().getByRole("list")).toHaveCount(0);
 });
 
-test("filters primary and additional specialities and resets on replacement", async ({page}) => {
+test("filters by primary category and resets on replacement", async ({page}) => {
     await page.goto("/");
     await expect(page.getByRole("status")).toBeVisible();
     await publish(page, [electric, plumbing]);
@@ -45,21 +45,18 @@ test("filters primary and additional specialities and resets on replacement", as
     await expect(page.getByRole("heading", {name: "Browse by trade"})).toBeVisible();
     const group = page.getByRole("group", {name: "Browse by trade"});
     const trade = (name: string) => group.getByRole("button", {name, exact: true});
-    await expect(group.locator("button svg")).toHaveCount(6);
+    await expect(group.locator("button svg")).toHaveCount(3);
     await expect(trade("All trades")).toHaveAttribute("aria-pressed", "true");
     await expect(names).toHaveText([electric.name, plumbing.name]);
-    await trade("Boilers").press("Space");
-    await expect(trade("Boilers")).toHaveAttribute("aria-pressed", "true");
+    await trade("Plumbers").press("Space");
+    await expect(trade("Plumbers")).toHaveAttribute("aria-pressed", "true");
     await expect(trade("All trades")).toHaveAttribute("aria-pressed", "false");
     await expect(names).toHaveText([plumbing.name]);
     await trade("Electricians").click();
     await expect(names).toHaveText([electric.name]);
-    await trade("Bathrooms").click();
-    await expect(names).toHaveCount(2);
-    await trade("Lighting").click();
     await trade("All trades").click();
     await expect(names).toHaveCount(2);
-    await trade("Lighting").click();
+    await trade("Electricians").click();
     await publish(page, [plumbing]);
     await expect(trade("All trades")).toHaveAttribute("aria-pressed", "true");
     await expect(names).toHaveText([plumbing.name]);
@@ -84,7 +81,8 @@ test("trade buttons wrap on small screens without horizontal scrolling", async (
     await page.goto("/");
     await expect(page.getByRole("status")).toBeVisible();
     await publish(page, [plumbing, {...electric, categories: ["Electrical fault finding"]}]);
-    const button = page.getByRole("button", {name: "Electrical fault finding"});
+    const button = page.getByRole("button", {name: "Electricians"});
+    await expect(button.locator("small")).toHaveText("Electrical fault finding");
     await expect(button).toBeVisible();
     expect(await button.evaluate(el => el.clientHeight)).toBeGreaterThanOrEqual(96);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
@@ -112,7 +110,7 @@ test("requests saved IDs on mount and sends the selected seller ID to the host",
     await publish(page, [electric, plumbing]);
     const save = page.getByRole("button", {name: "Save Oak Plumbing"});
     await expect(save).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("button", {name: "Boilers", exact: true}).click();
+    await page.getByRole("button", {name: "Plumbers", exact: true}).click();
     await save.press("Space");
     await expect(save).toHaveAttribute("aria-pressed", "false");
     await expect(page.getByRole("status")).toHaveText("1 seller");
@@ -166,3 +164,57 @@ test("keeps the bookmark in the top right above long seller names", async ({page
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     }
 });
+
+test("vertical theme puts numbered filters beside cards and stacks them in narrow containers", async ({page}) => {
+    await page.route("**/default.json*", route => route.fulfill({
+        json: {data: {title: "Browse specialities", theme: "vertical"}},
+    }));
+    await page.goto("/");
+    await expect(page.getByRole("status")).toBeVisible();
+    await publish(page, [electric, plumbing]);
+    const group = page.getByRole("group");
+    const grid = page.locator(".sellerGrid");
+    const reset = group.getByRole("button", {name: "All categories", exact: true});
+    await expect(reset).toHaveAttribute("aria-pressed", "true");
+    await expect(reset.locator("span").first()).toHaveText("01");
+    await expect(group.locator("svg")).toHaveCount(0);
+    const filters = await group.boundingBox();
+    const results = await grid.boundingBox();
+    expect(filters && results && filters.x + filters.width < results.x).toBe(true);
+    await expect(group.getByRole("button")).toHaveCount(3);
+    const electricians = group.getByRole("button", {name: "Electricians", exact: true});
+    await expect(electricians).toHaveAccessibleDescription("Bathrooms · Lighting");
+    await electricians.press("Space");
+    await expect(grid.getByRole("heading")).toHaveText(electric.name);
+    await page.setViewportSize({width: 320, height: 640});
+    const mobile = await group.boundingBox();
+    const cards = await grid.boundingBox();
+    expect(mobile && cards && mobile.y + mobile.height <= cards.y).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await reset.click();
+    await expect(grid.getByRole("heading")).toHaveCount(2);
+});
+
+for (const theme of ["default", "vertical"]) {
+    test(`${theme} filters merge details and only match the primary category`, async ({page}) => {
+        await page.route("**/default.json*", route => route.fulfill({
+            json: {data: {title: "Artists", theme}},
+        }));
+        await page.goto("/");
+        await expect(page.getByRole("status")).toBeVisible();
+        await publish(page, [
+            {id: "a", name: "Ada", category: "Painting", categories: ["Oil"]},
+            {id: "b", name: "Kit", category: "Painting", categories: ["Oil", "Watercolour"]},
+            {id: "c", name: "Theo", category: "Ceramics", categories: ["Painting"]},
+        ]);
+        const filters = page.getByRole("group");
+        await expect(filters.getByRole("button")).toHaveCount(3);
+        const painting = filters.getByRole("button", {name: "Painting", exact: true});
+        await expect(painting).toHaveAccessibleDescription("Oil · Watercolour");
+        await painting.locator("small").click();
+        await expect(page.getByRole("heading", {level: 3})).toHaveText(["Ada", "Kit"]);
+        await publish(page, [{id: "d", name: "Iris", category: "Drawing"}]);
+        await expect(filters.locator("small")).toHaveCount(0);
+        await expect(filters.getByRole("button", {name: theme === "vertical" ? "All categories" : "All trades"})).toHaveAttribute("aria-pressed", "true");
+    });
+}
