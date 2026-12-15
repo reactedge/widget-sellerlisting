@@ -176,14 +176,17 @@ test("vertical theme puts numbered filters beside cards and stacks them in narro
     await publish(page, [electric, plumbing]);
     const group = page.getByRole("group");
     const grid = page.locator(".sellerGrid");
-    const reset = group.getByRole("button", {name: "All specialities", exact: true});
+    const reset = group.getByRole("button", {name: "All categories", exact: true});
     await expect(reset).toHaveAttribute("aria-pressed", "true");
     await expect(reset.locator("span").first()).toHaveText("01");
     await expect(group.locator("svg")).toHaveCount(0);
     const filters = await group.boundingBox();
     const results = await grid.boundingBox();
     expect(filters && results && filters.x + filters.width < results.x).toBe(true);
-    await group.getByRole("button", {name: "Lighting", exact: true}).press("Space");
+    await expect(group.getByRole("button")).toHaveCount(3);
+    const electricians = group.getByRole("button", {name: "Electricians", exact: true});
+    await expect(electricians).toHaveAccessibleDescription("Bathrooms · Lighting");
+    await electricians.press("Space");
     await expect(grid.getByRole("heading")).toHaveText(electric.name);
     await page.setViewportSize({width: 320, height: 640});
     const mobile = await group.boundingBox();
@@ -192,4 +195,26 @@ test("vertical theme puts numbered filters beside cards and stacks them in narro
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     await reset.click();
     await expect(grid.getByRole("heading")).toHaveCount(2);
+});
+
+test("vertical filters merge details and only match the primary category", async ({page}) => {
+    await page.route("**/default.json*", route => route.fulfill({
+        json: {data: {title: "Artists", theme: "vertical"}},
+    }));
+    await page.goto("/");
+    await expect(page.getByRole("status")).toBeVisible();
+    await publish(page, [
+        {id: "a", name: "Ada", category: "Painting", categories: ["Oil"]},
+        {id: "b", name: "Kit", category: "Painting", categories: ["Oil", "Watercolour"]},
+        {id: "c", name: "Theo", category: "Ceramics", categories: ["Painting"]},
+    ]);
+    const filters = page.getByRole("group");
+    await expect(filters.getByRole("button")).toHaveCount(3);
+    const painting = filters.getByRole("button", {name: "Painting", exact: true});
+    await expect(painting).toHaveAccessibleDescription("Oil · Watercolour");
+    await painting.locator("small").click();
+    await expect(page.getByRole("heading", {level: 3})).toHaveText(["Ada", "Kit"]);
+    await publish(page, [{id: "d", name: "Iris", category: "Drawing"}]);
+    await expect(filters.locator("small")).toHaveCount(0);
+    await expect(filters.getByRole("button", {name: "All categories"})).toHaveAttribute("aria-pressed", "true");
 });

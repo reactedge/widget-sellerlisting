@@ -14,7 +14,8 @@ function resultMessage(waiting: boolean, count: number) {
 export function WidgetSellerlisting({config}: {config: WidgetConfig}) {
     const titleId = useId();
     const bookmarks = useBookmarks();
-    const {waiting, visible, choices, selected, select} = useSellerResults();
+    const vertical = config.data.theme === "vertical";
+    const {waiting, visible, choices, selected, select} = useSellerResults(vertical);
 
     return (
         <section className="listing" data-theme={config.data.theme} aria-labelledby={titleId}>
@@ -25,7 +26,7 @@ export function WidgetSellerlisting({config}: {config: WidgetConfig}) {
             {choices.length > 0 && (
                 <SpecialityFilter
                     titleId={titleId} choices={choices} selected={selected} select={select}
-                    vertical={config.data.theme === "vertical"}
+                    vertical={vertical}
                 />
             )}
             {visible.length > 0 && (

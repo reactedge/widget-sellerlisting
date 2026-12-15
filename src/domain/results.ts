@@ -12,6 +12,7 @@ const sellerSchema = z.object({
     distance: z.number().nonnegative().nullish(),
 }).transform(({category, categories, ...seller}) => ({
     ...seller,
+    category,
     specialities: [...new Set([category, ...(categories ?? [])])],
 }));
 

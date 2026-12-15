@@ -41,14 +41,21 @@
     text-align: left;
 }
 
-.listing[data-theme="vertical"] .specialityFilter button span {
+.listing[data-theme="vertical"] .specialityFilter button span[aria-hidden] {
     color: var(--tc-accent, #9c554e);
     font: 700 11px/1 var(--font-geist-sans, system-ui), sans-serif;
 }
 
-.listing[data-theme="vertical"] .specialityFilter button span:last-child {
+.listing[data-theme="vertical"] .specialityFilter button span[aria-hidden]:last-child {
     font-size: 18px;
     font-weight: 400;
+}
+
+.listing[data-theme="vertical"] .categoryLabel small {
+    display: block;
+    margin-top: 4px;
+    color: var(--tc-muted, #686461);
+    font: 400 12px/1.5 var(--font-geist-sans, system-ui), sans-serif;
 }
 
 .listing[data-theme="vertical"] .specialityFilter button:is(:hover, :focus-visible, [aria-pressed="true"]) {

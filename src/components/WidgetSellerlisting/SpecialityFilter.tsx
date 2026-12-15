@@ -3,25 +3,32 @@ import {specialityIcon} from "./specialityIcon.ts";
 interface Props {
     titleId: string;
     vertical: boolean;
-    choices: string[];
+    choices: {name: string; description: string}[];
     selected: string;
     select: (value: string) => void;
 }
 
 export function SpecialityFilter({titleId, choices, selected, select, vertical}: Props) {
+    const reset = {name: "", description: ""};
     return (
         <section className="specialityFilter" role="group" aria-labelledby={titleId}>
-            {["", ...choices].map((choice, index) => (
-                <button key={choice} type="button" aria-pressed={selected === choice}
-                        onClick={() => select(choice)}>
+            {[reset, ...choices].map(({name, description}, index) => (
+                <button key={name} type="button" aria-pressed={selected === name}
+                        aria-label={description ? name : undefined} aria-describedby={description ? `${titleId}-detail-${index}` : undefined}
+                        onClick={() => select(name)}>
                     {vertical ? (
                         <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
                     ) : (
                         <svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true">
-                            <path d={specialityIcon(choice)} />
+                            <path d={specialityIcon(name)} />
                         </svg>
                     )}
-                    {choice || (vertical ? "All specialities" : "All trades")}
+                    {vertical ? (
+                        <span className="categoryLabel">
+                            {name || "All categories"}
+                            {description && <small id={`${titleId}-detail-${index}`}>{description}</small>}
+                        </span>
+                    ) : name || "All trades"}
                     {vertical && <span aria-hidden="true">↗</span>}
                 </button>
             ))}

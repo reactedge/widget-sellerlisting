@@ -5,7 +5,7 @@ A standard ReactEdge widget that displays the latest search results and filters 
 ## Themes
 
 Omit `data.theme` or set it to `"default"` for icon buttons above the cards.
-Set `data.theme` to `"vertical"` for numbered speciality buttons to the left of the cards.
+Set `data.theme` to `"vertical"` for numbered category buttons to the left of the cards. Each button filters by the primary `category` only. Additional `categories` appear as a single line of distinct labels under the category name.
 In containers narrower than 44rem the vertical list moves above the results.
 
 ## Try the widget
