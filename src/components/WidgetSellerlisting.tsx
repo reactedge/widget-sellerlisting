@@ -15,7 +15,7 @@ export function WidgetSellerlisting({config}: {config: WidgetConfig}) {
     const titleId = useId();
     const bookmarks = useBookmarks();
     const vertical = config.data.theme === "vertical";
-    const {waiting, visible, choices, selected, select} = useSellerResults(vertical);
+    const {waiting, visible, choices, selected, select} = useSellerResults();
 
     return (
         <section className="listing" data-theme={config.data.theme} aria-labelledby={titleId}>

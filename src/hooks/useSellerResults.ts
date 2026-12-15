@@ -1,12 +1,7 @@
 import {useEffect, useState} from "react";
 import {resultsSchema, type Seller} from "../domain/results.ts";
 
-function filterChoices(sellers: Seller[], primaryOnly: boolean) {
-    if (!primaryOnly) {
-        const labels = new Set(sellers.flatMap(row => row.specialities));
-        return [...labels].sort((a, b) => a.localeCompare(b)).map(name => ({name, description: ""}));
-    }
-
+function filterChoices(sellers: Seller[]) {
     const categories = new Map<string, Set<string>>();
     for (const {category, specialities} of sellers) {
         const details = categories.get(category) ?? new Set<string>();
@@ -21,7 +16,7 @@ function filterChoices(sellers: Seller[], primaryOnly: boolean) {
     }));
 }
 
-export function useSellerResults(primaryOnly: boolean) {
+export function useSellerResults() {
     const [results, setResults] = useState<Seller[] | null>(null);
     const [selected, select] = useState("");
 
@@ -41,9 +36,7 @@ export function useSellerResults(primaryOnly: boolean) {
     }, []);
 
     const sellers = results ?? [];
-    const choices = filterChoices(sellers, primaryOnly);
-    const visible = selected ? sellers.filter(row =>
-        primaryOnly ? row.category === selected : row.specialities.includes(selected)
-    ) : sellers;
+    const choices = filterChoices(sellers);
+    const visible = selected ? sellers.filter(row => row.category === selected) : sellers;
     return {waiting: results === null, visible, choices, selected, select};
 }

@@ -23,12 +23,10 @@ export function SpecialityFilter({titleId, choices, selected, select, vertical}:
                             <path d={specialityIcon(name)} />
                         </svg>
                     )}
-                    {vertical ? (
-                        <span className="categoryLabel">
-                            {name || "All categories"}
-                            {description && <small id={`${titleId}-detail-${index}`}>{description}</small>}
-                        </span>
-                    ) : name || "All trades"}
+                    <span className="categoryLabel">
+                        {name || (vertical ? "All categories" : "All trades")}
+                        {description && <small id={`${titleId}-detail-${index}`}>{description}</small>}
+                    </span>
                     {vertical && <span aria-hidden="true">↗</span>}
                 </button>
             ))}

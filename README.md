@@ -5,8 +5,10 @@ A standard ReactEdge widget that displays the latest search results and filters 
 ## Themes
 
 Omit `data.theme` or set it to `"default"` for icon buttons above the cards.
-Set `data.theme` to `"vertical"` for numbered category buttons to the left of the cards. Each button filters by the primary `category` only. Additional `categories` appear as a single line of distinct labels under the category name.
+Set `data.theme` to `"vertical"` for numbered category buttons to the left of the cards.
 In containers narrower than 44rem the vertical list moves above the results.
+
+Both layouts filter by the primary `category` only. Each button lists distinct subcategories under its label.
 
 ## Try the widget
 
@@ -45,7 +47,7 @@ Run each example separately on the same page.
 | No results | `showSellers([])` | “No sellers found.” Previous cards and filters disappear. |
 | One result | `showSellers([traders[0]])` | Oak Plumbing, its specialities, distance and website. |
 | Several results | `showSellers(traders)` | All three sellers in the supplied order. |
-| Browse by trade | `showSellers(traders)` | Choose **Bathrooms** for Oak Plumbing and Bright Electric. Choose **Electricians** for Bright Electric and Harbour Solar. Choose **All trades** to restore all three. |
+| Browse by trade | `showSellers(traders)` | Bathrooms appears under both trades. Choose **Plumbers** for Oak Plumbing. Choose **Electricians** for Bright Electric and Harbour Solar. Choose **All trades** to restore all three. |
 
 Each valid event replaces the list and resets the selection. Filtering never triggers a search.
 
