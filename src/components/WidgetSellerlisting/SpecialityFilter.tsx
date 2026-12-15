@@ -1,8 +1,9 @@
+import type {WidgetConfig} from "../../bootstrap/config/Config.ts";
 import {specialityIcon} from "./specialityIcon.ts";
 
 interface Props {
     titleId: string;
-    filterOrientation: "horizontal" | "vertical";
+    filterOrientation: WidgetConfig["data"]["theme"];
     choices: {name: string; description: string}[];
     selected: string;
     select: (value: string) => void;

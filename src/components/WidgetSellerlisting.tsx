@@ -25,7 +25,7 @@ export function WidgetSellerlisting({config}: {config: WidgetConfig}) {
             {choices.length > 0 && (
                 <SpecialityFilter
                     titleId={titleId} choices={choices} selected={selected} select={select}
-                    filterOrientation={config.data.theme === "vertical" ? "vertical" : "horizontal"}
+                    filterOrientation={config.data.theme}
                 />
             )}
             {visible.length > 0 && (
