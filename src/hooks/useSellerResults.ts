@@ -1,6 +1,7 @@
 import {useEffect, useState} from "react";
 import {resultsSchema, type Seller} from "../domain/results.ts";
 
+/** Groups sellers by primary category and lists each distinct subcategory as descriptive text under its filter. */
 function filterChoices(sellers: Seller[]) {
     const categories = new Map<string, Set<string>>();
     for (const {category, specialities} of sellers) {

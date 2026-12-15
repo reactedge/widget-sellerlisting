@@ -2,13 +2,14 @@ import {specialityIcon} from "./specialityIcon.ts";
 
 interface Props {
     titleId: string;
-    vertical: boolean;
+    filterOrientation: "horizontal" | "vertical";
     choices: {name: string; description: string}[];
     selected: string;
     select: (value: string) => void;
 }
 
-export function SpecialityFilter({titleId, choices, selected, select, vertical}: Props) {
+export function SpecialityFilter({titleId, choices, selected, select, filterOrientation}: Props) {
+    const vertical = filterOrientation === "vertical";
     const reset = {name: "", description: ""};
     return (
         <section className="specialityFilter" role="group" aria-labelledby={titleId}>

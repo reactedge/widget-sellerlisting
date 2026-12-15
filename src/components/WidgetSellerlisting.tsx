@@ -14,7 +14,6 @@ function resultMessage(waiting: boolean, count: number) {
 export function WidgetSellerlisting({config}: {config: WidgetConfig}) {
     const titleId = useId();
     const bookmarks = useBookmarks();
-    const vertical = config.data.theme === "vertical";
     const {waiting, visible, choices, selected, select} = useSellerResults();
 
     return (
@@ -26,7 +25,7 @@ export function WidgetSellerlisting({config}: {config: WidgetConfig}) {
             {choices.length > 0 && (
                 <SpecialityFilter
                     titleId={titleId} choices={choices} selected={selected} select={select}
-                    vertical={vertical}
+                    filterOrientation={config.data.theme === "vertical" ? "vertical" : "horizontal"}
                 />
             )}
             {visible.length > 0 && (
