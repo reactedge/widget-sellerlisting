@@ -24,3 +24,7 @@ await copyFile(resolve("@reactedge/sellerlisting/styles.css"), dir + "/widget-se
 
 From `widgets/sellerlisting` in the platform checkout, run `npm run test:package`
 and `npm pack ./dist/npm` to build a local tarball.
+
+## Typed imports
+
+Use the named `Widget` export from `@reactedge/sellerlisting` for mounting and `WidgetComponent` from `@reactedge/sellerlisting/ssr` for the preview. Both entries include TypeScript declarations. Build from the platform checkout with the shared npm package preset.

@@ -1,7 +1,8 @@
 {
   "name": "widget-sellerlisting",
   "private": true,
-  "version": "0.0.6",
+  "version": "0.0.7",
+  "description": "ReactEdge Seller Listing widget",
   "type": "module",
   "scripts": {
     "dev": "vite",
