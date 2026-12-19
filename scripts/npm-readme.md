@@ -1,9 +1,11 @@
 # @reactedge/sellerlisting
 
-Install with `pnpm add -E @reactedge/sellerlisting` in a React 19 Next.js app using
+Install with `pnpm add -E @reactedge/sellerlisting` in a React 19.2 Next.js app using
 the ReactEdge adapter. The app supplies React and React DOM. The adapter
 calls the named `Widget` export. Keep the store manifest and runtime settings
 outside the package.
+
+For server previews, import `WidgetComponent` from `@reactedge/sellerlisting/ssr` and render `<WidgetComponent contract={contract} />` with React DOM server rendering. Import `@reactedge/sellerlisting/styles.css` in the host layout. Both JavaScript entries include TypeScript declarations.
 
 The package also exports `WidgetComponent` and `./styles.css`. Provide a store manifest with a `data.title` contract field and mount Seller Finder alongside the listing. Results arrive via `reactedge:seller-results`.
 

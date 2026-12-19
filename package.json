@@ -1,7 +1,8 @@
 {
   "name": "widget-sellerlisting",
   "private": true,
-  "version": "0.0.6",
+  "description": "ReactEdge Seller Listing for the Next.js adapter",
+  "version": "0.0.7",
   "type": "module",
   "scripts": {
     "dev": "vite",
