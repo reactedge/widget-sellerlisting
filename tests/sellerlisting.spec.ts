@@ -11,7 +11,7 @@ async function publish(page: Page, sellers: unknown[]) {
     }, sellers);
 }
 
-test("distinguishes waiting, empty, single and cleared results", async ({page}) => {
+test("The seller listing distinguishes waiting, empty, single and cleared results", async ({page}) => {
     await page.goto("/");
     const status = page.getByRole("status");
     await expect(status).toHaveText("Search to see matching traders.");
@@ -26,7 +26,7 @@ test("distinguishes waiting, empty, single and cleared results", async ({page}) 
     await expect(page.getByRole("button")).toHaveCount(0);
 });
 
-test("shows the main trade above the name and only additional specialities as chips", async ({page}) => {
+test("Seller cards show the main trade above the name and only additional specialities as chips", async ({page}) => {
     await page.goto("/");
     await expect(page.getByRole("status")).toBeVisible();
     await publish(page, [plumbing, {...electric, categories: [electric.category]}]);
@@ -37,7 +37,7 @@ test("shows the main trade above the name and only additional specialities as ch
     await expect(cards.last().getByRole("list")).toHaveCount(0);
 });
 
-test("filters by primary category and resets on replacement", async ({page}) => {
+test("The seller listing filters by primary category and resets when new results arrive", async ({page}) => {
     await page.goto("/");
     await expect(page.getByRole("status")).toBeVisible();
     await publish(page, [electric, plumbing]);
@@ -62,7 +62,7 @@ test("filters by primary category and resets on replacement", async ({page}) => 
     await expect(names).toHaveText([plumbing.name]);
 });
 
-test("requests cached results after subscribing and ignores invalid updates", async ({page}) => {
+test("The seller listing requests cached results after subscribing and ignores invalid updates", async ({page}) => {
     await page.addInitScript(row => {
         window.addEventListener("reactedge:request-seller-results", () => {
             window.dispatchEvent(new CustomEvent("reactedge:seller-results", {detail: {sellers: [row]}}));
@@ -76,7 +76,7 @@ test("requests cached results after subscribing and ignores invalid updates", as
     await expect(page.getByRole("heading", {level: 3})).toHaveText([electric.name]);
 });
 
-test("trade buttons wrap on small screens without horizontal scrolling", async ({page}) => {
+test("Seller trade filters wrap on small screens without horizontal scrolling", async ({page}) => {
     await page.setViewportSize({width: 320, height: 640});
     await page.goto("/");
     await expect(page.getByRole("status")).toBeVisible();
@@ -90,7 +90,7 @@ test("trade buttons wrap on small screens without horizontal scrolling", async (
     await expect(page.getByRole("status")).toHaveText("1 seller");
 });
 
-test("requests saved IDs on mount and sends the selected seller ID to the host", async ({page}) => {
+test("The seller listing requests saved bookmarks on load and sends the selected seller ID to the host", async ({page}) => {
     await page.addInitScript(() => {
         const ids = new Set(["p"]);
         function publishBookmarks() {
@@ -122,7 +122,7 @@ test("requests saved IDs on mount and sends the selected seller ID to the host",
     await expect(save).toHaveAttribute("aria-pressed", "true");
 });
 
-test("waits for host confirmation and ignores malformed bookmark snapshots", async ({page}) => {
+test("Seller bookmarks wait for host confirmation and ignore malformed updates", async ({page}) => {
     await page.goto("/");
     await expect(page.getByRole("status")).toBeVisible();
     await publish(page, [plumbing]);
@@ -143,7 +143,7 @@ test("waits for host confirmation and ignores malformed bookmark snapshots", asy
     await expect(save).toHaveAttribute("aria-pressed", "false");
 });
 
-test("keeps the bookmark in the top right above long seller names", async ({page}) => {
+test("Seller bookmarks stay at the top right above long seller names", async ({page}) => {
     await page.goto("/");
     await expect(page.getByRole("status")).toBeVisible();
     await publish(page, [{...plumbing, name: "Oak Plumbing and Heating Services", category: "Heating engineers"}]);
@@ -165,7 +165,7 @@ test("keeps the bookmark in the top right above long seller names", async ({page
     }
 });
 
-test("vertical theme puts numbered filters beside cards and stacks them in narrow containers", async ({page}) => {
+test("Vertical seller filters sit beside cards and stack above them in narrow containers", async ({page}) => {
     await page.route("**/default.json*", route => route.fulfill({
         json: {data: {title: "Browse specialities", theme: "vertical"}},
     }));
@@ -196,7 +196,7 @@ test("vertical theme puts numbered filters beside cards and stacks them in narro
 });
 
 for (const theme of ["default", "vertical"]) {
-    test(`${theme} filters merge details and only match the primary category`, async ({page}) => {
+    test(`The ${theme} seller filters combine speciality details and match only the primary category`, async ({page}) => {
         await page.route("**/default.json*", route => route.fulfill({
             json: {data: {title: "Artists", theme}},
         }));

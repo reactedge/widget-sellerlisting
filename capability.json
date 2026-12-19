@@ -2,6 +2,19 @@
   "id": "sellerlisting",
   "widget": "sellerlisting",
   "description": "Display seller search results, filter by speciality and request bookmark changes.",
+  "useCases": [
+    "The seller listing distinguishes waiting, empty, single and cleared results",
+    "Seller cards show the main trade above the name and only additional specialities as chips",
+    "The seller listing filters by primary category and resets when new results arrive",
+    "The seller listing requests cached results after subscribing and ignores invalid updates",
+    "Seller trade filters wrap on small screens without horizontal scrolling",
+    "The seller listing requests saved bookmarks on load and sends the selected seller ID to the host",
+    "Seller bookmarks wait for host confirmation and ignore malformed updates",
+    "Seller bookmarks stay at the top right above long seller names",
+    "Vertical seller filters sit beside cards and stack above them in narrow containers",
+    "The default seller filters combine speciality details and match only the primary category",
+    "The vertical seller filters combine speciality details and match only the primary category"
+  ],
   "signals": {
     "consumes": ["reactedge:seller-results", "reactedge:bookmarks"],
     "emits": ["reactedge:request-seller-results", "reactedge:request-bookmarks", "reactedge:bookmark-seller"]
