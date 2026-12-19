@@ -1,8 +1,10 @@
 export { WidgetComponent } from "./ssr.js";
 
-export declare function Widget(options: {
+export interface WidgetOptions {
     container: HTMLElement;
     contract: unknown;
     bootstrap: unknown;
     hydrate?: boolean;
-}): void;
+}
+
+export declare function Widget(options: WidgetOptions): void;

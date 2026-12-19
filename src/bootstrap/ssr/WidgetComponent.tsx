@@ -1,13 +1,12 @@
-import {WIDGET_ID} from "./config/Config.ts";
-import {WidgetView} from "./view/WidgetView.tsx";
-interface WidgetRootProps {
+import { WIDGET_ID } from "../config/Config.ts";
+import { WidgetView } from "../view/WidgetView.tsx";
+
+interface PreviewProps {
     contract: unknown;
     hostElement?: HTMLElement;
 }
 
-export function WidgetComponent({
-       contract
-   }: WidgetRootProps) {
+export function WidgetComponent({ contract }: PreviewProps) {
     return (
         <section aria-label="Seller listing" className={`reactedge-${WIDGET_ID}`}>
             <WidgetView contract={contract} />

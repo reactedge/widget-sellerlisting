@@ -1,6 +1,8 @@
 import type { ReactElement } from "react";
 
-export declare function WidgetComponent(props: {
-    contract: unknown;
-    hostElement?: HTMLElement;
-}): ReactElement;
+export interface PreviewProps {
+  contract: unknown;
+  hostElement?: HTMLElement;
+}
+
+export declare function WidgetComponent(props: PreviewProps): ReactElement;
