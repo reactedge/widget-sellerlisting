@@ -1,22 +1,39 @@
 {
   "id": "sellerlisting",
   "widget": "sellerlisting",
-  "description": "Display seller search results, filter by speciality and request bookmark changes.",
+  "description": "Display seller search results with configurable layouts, category filtering, specialities, website links and optional bookmarking.",
   "useCases": [
-    "The seller listing distinguishes waiting, empty, single and cleared results",
-    "Seller listings distinguish the primary category from additional specialities without repetition",
-    "The seller listing filters by primary category and resets when new results arrive",
-    "The seller listing requests cached results after subscribing and ignores invalid updates",
-    "Seller filters remain usable on narrow screens without horizontal scrolling",
-    "The seller listing requests saved bookmarks on load and sends the selected seller ID to the host",
-    "Seller bookmarks wait for host confirmation and ignore malformed updates",
-    "Visitors can use bookmarks without obscuring long seller names",
-    "Visitors can select a seller category by keyboard and reset the filter after resizing",
-    "Seller filters combine speciality details and match only the primary category"
+    "Display the listing title defined in the contract.",
+    "Request existing seller search results when the widget loads.",
+    "Invite visitors to perform a search when no results have been received.",
+    "Display seller search results received from the host website or another widget.",
+    "Indicate the number of sellers currently displayed.",
+    "Inform visitors when a search returns no matching sellers.",
+    "Display each seller's name, primary category and additional specialities when provided.",
+    "Display each seller's description and distance in kilometres when provided.",
+    "Allow visitors to visit a seller's website when a website address is provided.",
+    "Generate category filters from the primary categories of the received sellers.",
+    "Display the associated specialities for each category filter when available.",
+    "Allow visitors to filter sellers by their primary category.",
+    "Allow visitors to clear the selected category and display all received sellers.",
+    "Reset the selected category when new search results are received.",
+    "Display category filters above the results when the layout is default or unspecified in the contract.",
+    "Display category filters beside the results when the vertical layout is configured, moving them above the results when space is insufficient.",
+    "Request existing seller bookmarks from the host website when the widget loads.",
+    "Display bookmark controls only when the host website supplies bookmark information.",
+    "Allow visitors to request that a seller be added to or removed from their bookmarks.",
+    "Update the displayed bookmark status when the host website confirms the change."
   ],
   "signals": {
-    "consumes": ["reactedge:seller-results", "reactedge:bookmarks"],
-    "emits": ["reactedge:request-seller-results", "reactedge:request-bookmarks", "reactedge:bookmark-seller"]
+    "consumes": [
+      "reactedge:seller-results",
+      "reactedge:bookmarks"
+    ],
+    "emits": [
+      "reactedge:request-seller-results",
+      "reactedge:request-bookmarks",
+      "reactedge:bookmark-seller"
+    ]
   },
   "runtime": {
     "rendering": [
