@@ -113,4 +113,4 @@ publishBookmarks();
 
 ## Verify
 
-Run `npm test --workspace widget-sellerlisting` with Playwright Chromium installed. The tests launch Vite on port 5187 and exercise the browser event binding without a search service.
+Run `mise run widget-test -- sellerlisting` from the platform root with Playwright Chromium installed. The tests use the shared local launcher and exercise the browser event binding without a search service.
